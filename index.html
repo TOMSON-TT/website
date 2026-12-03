@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UCD Graduation Cathedral — Dedicated to AYNAR Baby ♥</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      overflow: hidden;
+      user-select: none;
+    }
+    #canvas-container {
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+
+    /* 顶部标题栏 */
+    .hud-header {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 12px;
+      padding: 14px 18px;
+      max-width: 440px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+    }
+    .hud-header h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fbbf24;
+      letter-spacing: 0.4px;
+      margin-bottom: 5px;
+    }
+    .hud-header p {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .badge-love {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.4);
+    }
+
+    /* 右上角语言切换与模型检查面板 */
+    .hud-right {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 10;
+    }
+    .lang-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lang-btn:hover {
+      background: #fbbf24;
+      color: #0f172a;
+    }
+    .inspection-panel {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 15px;
+      width: 285px;
+      font-size: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .inspection-panel h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 5px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      color: #e2e8f0;
+    }
+    .stat-val {
+      font-family: monospace;
+      font-weight: 600;
+      color: #38bdf8;
+    }
+    .stat-warn {
+      color: #f87171;
+      font-weight: 700;
+    }
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* 底部相机控制栏 */
+    .hud-bottom {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 96vw;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+    }
+    .ctrl-btn {
+      background: rgba(30, 41, 59, 0.92);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .ctrl-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 600;
+    }
+    .ctrl-btn.love-btn {
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #fecdd3;
+    }
+    .ctrl-btn.love-btn:hover,
+    .ctrl-btn.love-btn.active {
+      background: rgba(225, 29, 72, 0.38);
+      border-color: #fb7185;
+      color: #fff;
+    }
+    .divider {
+      width: 1px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 0 4px;
+    }
+    .hint-bar {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.72);
+      padding: 4px 14px;
+      border-radius: 20px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- 左上角标题 -->
+  <div class="hud-header">
+    <h1 id="ui-title">爱尔兰都柏林大学 · 纽曼大学教堂（AYNAR 毕业纪念版）</h1>
+    <p id="ui-subtitle">参数化完整重建：双塔透空尖顶、山墙圣诞帽、多色砖石门廊、玫瑰窗、飞扶壁、放射状后殿、一二布布正面合影与侧面祝福浮雕</p>
+    <span class="badge-love" id="ui-badge">Happy Graduation, Love You AYNAR Baby, From Laby ♥</span>
+  </div>
+
+  <!-- 右上角语言切换与检查报告 -->
+  <div class="hud-right">
+    <button class="lang-btn" id="btn-lang">English / 中文</button>
+    <div class="inspection-panel">
+      <h3 id="insp-title">参数化模型检查报告</h3>
+      <div class="stat-row"><span id="lbl-meshes">独立建筑构件数:</span><span class="stat-val" id="val-meshes">0</span></div>
+      <div class="stat-row"><span id="lbl-tris">实时三角面数:</span><span class="stat-val" id="val-tris">0</span></div>
+      <div class="stat-row"><span id="lbl-manifold">参数化建模逻辑:</span><span class="stat-val" id="val-manifold">完整重建 (Rebuilt)</span></div>
+      <div class="stat-row"><span id="lbl-print">实物打印与装配:</span><span class="stat-warn" id="val-print">未验证 (Unverified)</span></div>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background:#e7dcc8"></span><span id="mat-1">米白石灰岩</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#a64b3b"></span><span id="mat-2">爱尔兰赤陶红砖</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#3b4859"></span><span id="mat-3">威克洛青石板瓦</span></div>
+        <div class="legend-item"><span class="swatch" style="background:#64748b"></span><span id="mat-4">花岗岩纪念底座</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint-bar" id="ui-hint">左键旋转 · 滚轮缩放 · 右键平移 · 点击下方按钮切换六个相机预设</div>
+
+  <!-- 底部相机控制栏 -->
+  <div class="hud-bottom">
+    <button class="ctrl-btn active" data-preset="0" id="cam-0">1. 正立面全景</button>
+    <button class="ctrl-btn" data-preset="1" id="cam-1">2. 双塔与山墙圣诞帽</button>
+    <button class="ctrl-btn love-btn" data-preset="2" id="cam-2">3. 门廊与一二布布合影</button>
+    <button class="ctrl-btn love-btn" data-preset="3" id="cam-3">4. 侧面浮雕与祝福词</button>
+    <button class="ctrl-btn" data-preset="4" id="cam-4">5. 放射状后殿鸟瞰</button>
+    <button class="ctrl-btn love-btn" data-preset="5" id="cam-5">6. 毕业铭文特写 ♥</button>
+    <div class="divider"></div>
+    <button class="ctrl-btn" id="btn-autorotate">自动旋转: 关</button>
+    <button class="ctrl-btn" id="btn-reset">复位视角</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ==================== 1. 中英双语文案 ====================
+    const i18n = {
+      zh: {
+        title: "爱尔兰都柏林大学 · 纽曼大学教堂（AYNAR 毕业纪念版）",
+        subtitle: "参数化完整重建：双塔透空尖顶、山墙圣诞帽、多色砖石门廊、玫瑰窗、飞扶壁、放射状后殿、一二布布正面合影与侧面祝福浮雕",
+        badge: "Happy Graduation, Love You AYNAR Baby, From Laby ♥",
+        inspTitle: "参数化模型检查报告",
+        lblMeshes: "独立建筑构件数:",
+        lblTris: "实时三角面数:",
+        lblManifold: "参数化建模逻辑:",
+        valManifold: "完整重建 (Rebuilt)",
+        lblPrint: "实物打印与装配:",
+        valPrint: "未验证 (Unverified)",
+        mat1: "米白石灰岩",
+        mat2: "爱尔兰赤陶红砖",
+        mat3: "威克洛青石板瓦",
+        mat4: "花岗岩纪念底座",
+        hint: "左键旋转 · 滚轮缩放 · 右键平移 · 点击下方按钮切换六个相机预设",
+        cam0: "1. 正立面全景",
+        cam1: "2. 双塔与山墙圣诞帽",
+        cam2: "3. 门廊与一二布布合影",
+        cam3: "4. 侧面浮雕与祝福词",
+        cam4: "5. 放射状后殿鸟瞰",
+        cam5: "6. 毕业铭文特写 ♥",
+        autoOn: "自动旋转: 开",
+        autoOff: "自动旋转: 关",
+        reset: "复位视角"
+      },
+      en: {
+        title: "UCD Newman University Church — AYNAR Graduation Edition",
+        subtitle: "Parametric Reconstruction: Twin Openwork Spires, Gable Santa Hat, Polychromatic Portal, Rose Window, Flying Buttresses, Apse & Bubu-Dudu Reliefs",
+        badge: "Happy Graduation, Love You AYNAR Baby, From Laby ♥",
+        inspTitle: "Model Inspection Report",
+        lblMeshes: "Parametric Components:",
+        lblTris: "Triangle Count:",
+        lblManifold: "Parametric Geometry:",
+        valManifold: "Full Rebuild",
+        lblPrint: "3D Print & Assembly:",
+        valPrint: "Unverified",
+        mat1: "Cream Limestone",
+        mat2: "Irish Terracotta Brick",
+        mat3: "Wicklow Slate Roof",
+        mat4: "Granite Plinth",
+        hint: "Left-Drag: Rotate · Scroll: Zoom · Right-Drag: Pan · Select 6 Camera Presets Below",
+        cam0: "1. Front Facade",
+        cam1: "2. Twin Spires & Santa Hat",
+        cam2: "3. Portal & Bubu-Dudu Window",
+        cam3: "4. Side Reliefs & Blessings",
+        cam4: "5. Radiating Apse Aerial",
+        cam5: "6. Graduation Plaque ♥",
+        autoOn: "Auto-Rotate: ON",
+        autoOff: "Auto-Rotate: OFF",
+        reset: "Reset View"
+      }
+    };
+    let currentLang = 'zh';
+
+    // ==================== 2. 场景、相机与渲染器 ====================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+    scene.fog = new THREE.FogExp2(0x0f172a, 0.004);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 500);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+    controls.minDistance = 6;
+    controls.maxDistance = 145;
+
+    // ==================== 3. 光照系统 ====================
+    const ambientLight = new THREE.HemisphereLight(0xfff8eb, 0x1e293b, 0.9);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff3db, 2.2);
+    sunLight.position.set(48, 78, 56);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 190;
+    const d = 48;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const fillLight = new THREE.DirectionalLight(0xbae6fd, 0.75);
+    fillLight.position.set(-55, 42, -45);
+    scene.add(fillLight);
+
+    // ==================== 4. 四色核心建筑材质 + 圣诞帽材质 ====================
+    const matLimestone = new THREE.MeshStandardMaterial({
+      color: 0xe7dcc8,
+      roughness: 0.68,
+      metalness: 0.05
+    });
+    const matTerracotta = new THREE.MeshStandardMaterial({
+      color: 0xa64b3b,
+      roughness: 0.72,
+      metalness: 0.06
+    });
+    const matSlateRoof = new THREE.MeshStandardMaterial({
+      color: 0x3b4859,
+      roughness: 0.55,
+      metalness: 0.18
+    });
+    const matGranitePlinth = new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      roughness: 0.82,
+      metalness: 0.08
+    });
+    const matStainedGlass = new THREE.MeshStandardMaterial({
+      color: 0x1d4ed8,
+      emissive: 0x2563eb,
+      emissiveIntensity: 0.45,
+      roughness: 0.2,
+      metalness: 0.1
+    });
+    const matGold = new THREE.MeshStandardMaterial({
+      color: 0xfbbf24,
+      emissive: 0xb45309,
+      emissiveIntensity: 0.25,
+      roughness: 0.25,
+      metalness: 0.85
+    });
+    const matHeartRuby = new THREE.MeshStandardMaterial({
+      color: 0xe11d48,
+      emissive: 0x9f1239,
+      emissiveIntensity: 0.3,
+      roughness: 0.25,
+      metalness: 0.4
+    });
+    const matSantaRed = new THREE.MeshStandardMaterial({
+      color: 0xdc2626,
+      emissive: 0x7f1d1d,
+      emissiveIntensity: 0.18,
+      roughness: 0.62,
+      metalness: 0.04
+    });
+    const matSantaFur = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      emissive: 0xe2e8f0,
+      emissiveIntensity: 0.12,
+      roughness: 0.88,
+      metalness: 0.0
+    });
+
+    // ==================== 5. 矢量级高精一二布布绘制引擎 (1:1 无扭曲) ====================
+    const OUTLINE = '#4a3228';
+
+    function drawFittedText(ctx, text, centerX, centerY, maxWidth, startSize, minSize, fontFamily, fillStyle) {
+      let fontSize = startSize;
+      ctx.font = fontSize + 'px ' + fontFamily;
+      while (ctx.measureText(text).width > maxWidth && fontSize > minSize) {
+        fontSize -= 2;
+        ctx.font = fontSize + 'px ' + fontFamily;
+      }
+      ctx.fillStyle = fillStyle;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, centerX, centerY);
+      return fontSize;
+    }
+
+    function drawChibiHead(ctx, cx, cy, rx, ry, isBubu, options = {}) {
+      ctx.save();
+      ctx.lineWidth = options.lineWidth || 18;
+      ctx.strokeStyle = options.strokeColor || OUTLINE;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const furColor = options.relief
+        ? (isBubu ? '#d9c6ab' : '#f2eadc')
+        : (isBubu ? '#c89d7c' : '#ffffff');
+      const earColor = options.relief
+        ? (isBubu ? '#b89f82' : '#9c836b')
+        : (isBubu ? '#a87c5b' : '#4a3228');
+      const cheekColor = options.relief
+        ? (isBubu ? 'rgba(186, 130, 92, 0.58)' : 'rgba(205, 135, 125, 0.58)')
+        : (isBubu ? '#f4b16e' : '#ffb8c2');
+
+      const earOffsetX = rx * 0.72;
+      const earOffsetY = -ry * 0.76;
+      const earR = rx * 0.27;
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.arc(cx + side * earOffsetX, cy + earOffsetY, earR, 0, Math.PI * 2);
+        ctx.fillStyle = earColor;
+        ctx.fill();
+        ctx.stroke();
+
+        if (isBubu) {
+          ctx.beginPath();
+          ctx.arc(cx + side * earOffsetX, cy + earOffsetY, earR * 0.52, 0, Math.PI * 2);
+          ctx.fillStyle = options.relief ? '#ccb598' : '#8c5e3c';
+          ctx.fill();
+        }
+      });
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - ry);
+      ctx.bezierCurveTo(cx + rx * 0.68, cy - ry, cx + rx * 1.06, cy - ry * 0.45, cx + rx * 1.04, cy + ry * 0.18);
+      ctx.bezierCurveTo(cx + rx * 1.02, cy + ry * 0.78, cx + rx * 0.55, cy + ry, cx, cy + ry);
+      ctx.bezierCurveTo(cx - rx * 0.55, cy + ry, cx - rx * 1.02, cy + ry * 0.78, cx - rx * 1.04, cy + ry * 0.18);
+      ctx.bezierCurveTo(cx - rx * 1.06, cy - ry * 0.45, cx - rx * 0.68, cy - ry, cx, cy - ry);
+      ctx.closePath();
+      ctx.fillStyle = furColor;
+      ctx.fill();
+      ctx.stroke();
+
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.ellipse(cx + side * rx * 0.62, cy + ry * 0.25, rx * 0.21, ry * 0.17, 0, 0, Math.PI * 2);
+        ctx.fillStyle = cheekColor;
+        ctx.fill();
+      });
+
+      const eyeX = rx * 0.41;
+      const eyeY = cy + ry * 0.08;
+      const eyeR = rx * 0.085;
+
+      ctx.beginPath();
+      ctx.arc(cx - eyeX, eyeY, eyeR, 0, Math.PI * 2);
+      ctx.fillStyle = options.strokeColor || OUTLINE;
+      ctx.fill();
+
+      if (options.wink) {
+        ctx.beginPath();
+        ctx.moveTo(cx + eyeX + eyeR * 1.2, eyeY - eyeR * 0.9);
+        ctx.lineTo(cx + eyeX - eyeR * 0.8, eyeY);
+        ctx.lineTo(cx + eyeX + eyeR * 1.2, eyeY + eyeR * 0.9);
+        ctx.lineWidth = (options.lineWidth || 18) * 0.8;
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx + eyeX, eyeY, eyeR, 0, Math.PI * 2);
+        ctx.fillStyle = options.strokeColor || OUTLINE;
+        ctx.fill();
+      }
+
+      const mouthY = cy + ry * 0.14;
+      ctx.lineWidth = (options.lineWidth || 18) * 0.78;
+      if (options.openMouth) {
+        ctx.beginPath();
+        ctx.moveTo(cx - rx * 0.13, mouthY);
+        ctx.quadraticCurveTo(cx - rx * 0.06, mouthY + ry * 0.11, cx, mouthY + ry * 0.03);
+        ctx.quadraticCurveTo(cx + rx * 0.06, mouthY + ry * 0.11, cx + rx * 0.13, mouthY);
+        ctx.quadraticCurveTo(cx + rx * 0.13, mouthY + ry * 0.29, cx, mouthY + ry * 0.29);
+        ctx.quadraticCurveTo(cx - rx * 0.13, mouthY + ry * 0.29, cx - rx * 0.13, mouthY);
+        ctx.fillStyle = options.relief ? '#c97d76' : '#f27979';
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(cx - rx * 0.13, mouthY + ry * 0.04);
+        ctx.quadraticCurveTo(cx - rx * 0.065, mouthY + ry * 0.13, cx, mouthY + ry * 0.05);
+        ctx.quadraticCurveTo(cx + rx * 0.065, mouthY + ry * 0.13, cx + rx * 0.13, mouthY + ry * 0.04);
+        ctx.stroke();
+      }
+
+      if (options.gradCap) {
+        const capY = cy - ry * 0.96;
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = OUTLINE;
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.rect(cx - rx * 0.34, capY - 22, rx * 0.68, 36);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, capY - 58);
+        ctx.lineTo(cx + rx * 0.66, capY - 24);
+        ctx.lineTo(cx, capY + 8);
+        ctx.lineTo(cx - rx * 0.66, capY - 24);
+        ctx.closePath();
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, capY - 24);
+        ctx.lineTo(cx - rx * 0.56, capY - 10);
+        ctx.lineTo(cx - rx * 0.60, capY + 38);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // 贴图 A：正面中央“推窗亲密合照”
+    function createFrontWindowPortraitTexture() {
+      const size = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#fff5f7';
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 22;
+      ctx.strokeRect(18, 18, size - 36, size - 36);
+
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(195, 205, 634, 560);
+      ctx.strokeStyle = OUTLINE;
+      ctx.lineWidth = 16;
+      ctx.strokeRect(195, 205, 634, 560);
+
+      const drawShutter = (isLeft) => {
+        ctx.save();
+        ctx.beginPath();
+        if (isLeft) {
+          ctx.moveTo(75, 155);
+          ctx.lineTo(195, 205);
+          ctx.lineTo(195, 765);
+          ctx.lineTo(75, 815);
+        } else {
+          ctx.moveTo(949, 155);
+          ctx.lineTo(829, 205);
+          ctx.lineTo(829, 765);
+          ctx.lineTo(949, 815);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#fef08a';
+        ctx.fill();
+        ctx.strokeStyle = OUTLINE;
+        ctx.lineWidth = 15;
+        ctx.stroke();
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(isLeft ? 98 : 852, 235, 74, 215);
+        ctx.strokeRect(isLeft ? 98 : 852, 235, 74, 215);
+        ctx.fillRect(isLeft ? 98 : 852, 490, 74, 225);
+        ctx.strokeRect(isLeft ? 98 : 852, 490, 74, 225);
+        ctx.restore();
+      };
+      drawShutter(true);
+      drawShutter(false);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.fillRect(145, 755, 734, 48);
+      ctx.strokeStyle = OUTLINE;
+      ctx.lineWidth = 15;
+      ctx.strokeRect(145, 755, 734, 48);
+
+      drawChibiHead(ctx, 368, 638, 152, 134, true, {
+        lineWidth: 16,
+        openMouth: false,
+        wink: false,
+        gradCap: true
+      });
+
+      drawChibiHead(ctx, 658, 646, 148, 130, false, {
+        lineWidth: 16,
+        openMouth: true,
+        wink: true,
+        gradCap: false
+      });
+
+      const drawPaw = (px, py, color) => {
+        ctx.beginPath();
+        ctx.ellipse(px, py, 34, 40, 0, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = OUTLINE;
+        ctx.lineWidth = 14;
+        ctx.stroke();
+      };
+      drawPaw(258, 750, '#c89d7c');
+      drawPaw(462, 750, '#c89d7c');
+      drawPaw(556, 752, '#ffffff');
+      drawPaw(762, 752, '#ffffff');
+
+      const drawMiniHeart = (hx, hy, s) => {
+        ctx.save();
+        ctx.translate(hx, hy);
+        ctx.scale(s, s);
+        ctx.beginPath();
+        ctx.moveTo(0, 12);
+        ctx.bezierCurveTo(0, -10, -32, -10, -32, 12);
+        ctx.bezierCurveTo(-32, 34, 0, 50, 0, 62);
+        ctx.bezierCurveTo(0, 50, 32, 34, 32, 12);
+        ctx.bezierCurveTo(32, -10, 0, -10, 0, 12);
+        ctx.fillStyle = '#fb7185';
+        ctx.fill();
+        ctx.restore();
+      };
+      drawMiniHeart(512, 255, 1.05);
+
+      drawFittedText(
+        ctx,
+        'AYNAR UCD Grad',
+        512,
+        368,
+        560,
+        42,
+        28,
+        'Georgia, "Times New Roman", serif',
+        '#9f1239'
+      );
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    // 贴图 B：侧面浮雕徽章 + 英文祝福词
+    function createSideReliefWithBlessingTexture(sceneType, blessingWord) {
+      const size = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#eadfcd';
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.strokeStyle = '#9c4637';
+      ctx.lineWidth = 28;
+      ctx.strokeRect(20, 20, size - 40, size - 40);
+
+      ctx.fillStyle = '#4a3228';
+      ctx.fillRect(42, 42, size - 84, 178);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(52, 52, size - 104, 158);
+
+      drawFittedText(
+        ctx,
+        blessingWord,
+        size / 2,
+        131,
+        size - 148,
+        96,
+        54,
+        'bold Georgia, "Times New Roman", serif',
+        '#fde68a'
+      );
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(52, 240, size - 104, 732);
+      ctx.clip();
+
+      if (sceneType === 0) {
+        ctx.fillStyle = '#e4d5be';
+        ctx.fillRect(52, 240, size - 104, 732);
+
+        ctx.fillStyle = '#c8b293';
+        ctx.strokeStyle = '#5e4333';
+        ctx.lineWidth = 14;
+        ctx.fillRect(305, 240, 128, 732);
+        ctx.strokeRect(305, 240, 128, 732);
+
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = 'rgba(94, 67, 51, 0.45)';
+        [342, 372, 402].forEach(lx => {
+          ctx.beginPath();
+          ctx.moveTo(lx, 240);
+          ctx.lineTo(lx, 972);
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = '#c8b293';
+        ctx.strokeStyle = '#5e4333';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(305, 690);
+        ctx.lineTo(145, 570);
+        ctx.lineTo(145, 645);
+        ctx.lineTo(305, 755);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#d4c3a7';
+        ctx.beginPath();
+        ctx.arc(155, 535, 78, 0, Math.PI * 2);
+        ctx.arc(225, 495, 68, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#d8c4a8';
+        ctx.beginPath();
+        ctx.roundRect(428, 670, 228, 235, 86);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(412, 752, 56, 34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(674, 852, 35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        drawChibiHead(ctx, 565, 630, 148, 128, true, {
+          relief: true,
+          strokeColor: '#5e4333',
+          lineWidth: 15,
+          openMouth: true
+        });
+
+        ctx.fillStyle = '#f3ece0';
+        ctx.beginPath();
+        ctx.roundRect(432, 430, 218, 175, 76);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(412, 485, 52, 32, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(670, 558, 33, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        drawChibiHead(ctx, 565, 376, 145, 125, false, {
+          relief: true,
+          strokeColor: '#5e4333',
+          lineWidth: 15,
+          openMouth: true
+        });
+      } else {
+        ctx.fillStyle = '#e7d7bd';
+        ctx.fillRect(52, 240, size - 104, 732);
+
+        ctx.beginPath();
+        ctx.arc(742, 565, 52, 0, Math.PI * 2);
+        ctx.fillStyle = '#cfa77a';
+        ctx.fill();
+
+        ctx.fillStyle = '#d7c2a2';
+        ctx.strokeStyle = '#5e4333';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(52, 740);
+        ctx.lineTo(972, 790);
+        ctx.lineTo(972, 972);
+        ctx.lineTo(52, 972);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f3ece0';
+        ctx.beginPath();
+        ctx.roundRect(692, 712, 118, 86, 36);
+        ctx.fill();
+        ctx.stroke();
+        drawChibiHead(ctx, 765, 666, 92, 80, false, {
+          relief: true,
+          strokeColor: '#5e4333',
+          lineWidth: 13,
+          openMouth: true
+        });
+
+        ctx.fillStyle = '#cbb090';
+        ctx.beginPath();
+        ctx.roundRect(222, 578, 238, 228, 96);
+        ctx.fill();
+        ctx.stroke();
+
+        [-1, 1].forEach(s => {
+          ctx.beginPath();
+          ctx.arc(342 + s * 112, 418, 42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.beginPath();
+        ctx.ellipse(342, 508, 152, 132, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(310, 708);
+        ctx.rotate(-0.28);
+        ctx.fillStyle = '#d8c7b0';
+        ctx.beginPath();
+        ctx.moveTo(-98, -38);
+        ctx.lineTo(78, 10);
+        ctx.lineTo(-98, 48);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-62, 5, 34, 0, Math.PI * 2);
+        ctx.fillStyle = '#a64b3b';
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-62, 5, 16, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    // ==================== 6. 参数化建筑完整重建 ====================
+    const cathedral = new THREE.Group();
+    scene.add(cathedral);
+    let meshCount = 0;
+
+    function addPart(geometry, material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, parent = cathedral) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      mesh.rotation.set(rx, ry, rz);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      meshCount++;
+      return mesh;
+    }
+
+    function create3DHeart(scale = 1, mat = matHeartRuby) {
+      const s = new THREE.Shape();
+      s.moveTo(0, 0.35);
+      s.bezierCurveTo(0, 0.75, -0.55, 0.75, -0.55, 0.35);
+      s.bezierCurveTo(-0.55, 0.0, 0, -0.35, 0, -0.65);
+      s.bezierCurveTo(0, -0.35, 0.55, 0.0, 0.55, 0.35);
+      s.bezierCurveTo(0.55, 0.75, 0, 0.75, 0, 0.35);
+      const geo = new THREE.ExtrudeGeometry(s, {
+        depth: 0.22,
+        bevelEnabled: true,
+        bevelThickness: 0.06,
+        bevelSize: 0.05,
+        bevelSegments: 3
+      });
+      geo.center();
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.scale.set(scale, scale, scale);
+      mesh.castShadow = true;
+      meshCount++;
+      return mesh;
+    }
+
+    // --- 6.1 多级花岗岩纪念底座与仪式台阶 ---
+    addPart(new THREE.BoxGeometry(38, 1.0, 58), matGranitePlinth, 0, 0.5, 0);
+    addPart(new THREE.BoxGeometry(34, 0.8, 54), matGranitePlinth, 0, 1.4, 0);
+    for (let s = 0; s < 5; s++) {
+      addPart(new THREE.BoxGeometry(14 - s * 0.4, 0.36, 4.5 - s * 0.6), matGranitePlinth, 0, 0.18 + s * 0.36, 27.5 - s * 0.3);
+    }
+
+    const baseY = 1.8;
+
+    // --- 6.2 中殿与左右侧廊 ---
+    const naveW = 11.4, naveH = 20.5, naveL = 33;
+    addPart(new THREE.BoxGeometry(naveW, naveH, naveL), matLimestone, 0, baseY + naveH / 2, 1.0);
+
+    for (let by = 4; by <= 18; by += 3.2) {
+      addPart(new THREE.BoxGeometry(naveW + 0.25, 0.35, naveL + 0.2), matTerracotta, 0, baseY + by, 1.0);
+    }
+
+    const roofShape = new THREE.Shape();
+    roofShape.moveTo(-naveW / 2 - 0.4, 0);
+    roofShape.lineTo(0, 7.0);
+    roofShape.lineTo(naveW / 2 + 0.4, 0);
+    roofShape.closePath();
+    addPart(new THREE.ExtrudeGeometry(roofShape, { depth: naveL + 0.6, bevelEnabled: false }), matSlateRoof, 0, baseY + naveH, -naveL / 2 + 0.7);
+
+    const aisleW = 4.8, aisleH = 11.2, aisleL = 31;
+    [-1, 1].forEach(side => {
+      const ax = side * (naveW / 2 + aisleW / 2);
+      addPart(new THREE.BoxGeometry(aisleW, aisleH, aisleL), matLimestone, ax, baseY + aisleH / 2, 1.0);
+      addPart(new THREE.BoxGeometry(aisleW + 0.16, 0.35, aisleL + 0.1), matTerracotta, ax, baseY + 10.6, 1.0);
+
+      const sRoof = new THREE.Shape();
+      sRoof.moveTo(0, 0);
+      sRoof.lineTo(side * (aisleW + 0.3), 0);
+      sRoof.lineTo(0, 3.2);
+      sRoof.closePath();
+      addPart(new THREE.ExtrudeGeometry(sRoof, { depth: aisleL + 0.2, bevelEnabled: false }), matSlateRoof, side * (naveW / 2), baseY + aisleH, -aisleL / 2 + 0.9);
+    });
+
+    // --- 6.3 飞扶壁与小尖塔系统 ---
+    const bayZPositions = [-11.5, -5.2, 1.1, 7.4, 13.7];
+    bayZPositions.forEach(bz => {
+      [-1, 1].forEach(side => {
+        const outerX = side * (naveW / 2 + aisleW + 1.35);
+        addPart(new THREE.BoxGeometry(1.5, 15.0, 1.8), matLimestone, outerX, baseY + 7.5, bz);
+        addPart(new THREE.BoxGeometry(1.65, 0.35, 1.95), matTerracotta, outerX, baseY + 10.8, bz);
+        addPart(new THREE.ConeGeometry(0.95, 3.9, 4), matLimestone, outerX, baseY + 16.9, bz, 0, Math.PI / 4, 0);
+
+        [12.0, 14.8].forEach(archY => {
+          const span = aisleW + 1.35;
+          const angle = side * -0.46;
+          addPart(new THREE.BoxGeometry(span, 0.65, 0.85), matLimestone, side * (naveW / 2 + span / 2), baseY + archY, bz, 0, 0, angle);
+        });
+      });
+    });
+
+    // --- 6.4 建筑左右两侧：一二布布浮雕壁龛 + 全部 8 组英文祝福词 ---
+    const leftBlessings = [
+      { word: "AD ASTRA", scene: 0 },
+      { word: "FOREVER & ALWAYS", scene: 1 },
+      { word: "SOULMATES", scene: 0 },
+      { word: "DREAM BIG", scene: 1 }
+    ];
+    const rightBlessings = [
+      { word: "NEW HORIZONS", scene: 1 },
+      { word: "TRUE LOVE", scene: 0 },
+      { word: "SHINING FUTURE", scene: 1 },
+      { word: "TOGETHER", scene: 0 }
+    ];
+    const sideBayCentersZ = [-8.35, -2.05, 4.25, 10.55];
+
+    [-1, 1].forEach(side => {
+      const list = side === -1 ? leftBlessings : rightBlessings;
+      const wallX = side * (naveW / 2 + aisleW + 0.08);
+      const rotY = side * (Math.PI / 2);
+
+      list.forEach((item, idx) => {
+        const bz = sideBayCentersZ[idx];
+        const tex = createSideReliefWithBlessingTexture(item.scene, item.word);
+        const reliefMat = new THREE.MeshStandardMaterial({
+          map: tex,
+          roughness: 0.55,
+          metalness: 0.08
+        });
+
+        addPart(new THREE.BoxGeometry(4.95, 4.95, 0.28), matTerracotta, wallX, baseY + 5.6, bz, 0, rotY, 0);
+        addPart(new THREE.BoxGeometry(4.7, 4.7, 0.34), reliefMat, wallX + side * 0.04, baseY + 5.6, bz, 0, rotY, 0);
+
+        const sideHeart = create3DHeart(0.45, matGold);
+        sideHeart.position.set(wallX + side * 0.18, baseY + 8.45, bz);
+        sideHeart.rotation.y = rotY;
+        cathedral.add(sideHeart);
+      });
+    });
+
+    // --- 6.5 双塔与八角透空石肋尖顶 ---
+    [-1, 1].forEach(side => {
+      const tx = side * 6.9;
+      const tz = 19.2;
+      const towerW = 5.4;
+
+      addPart(new THREE.BoxGeometry(towerW, 13.5, towerW), matLimestone, tx, baseY + 6.75, tz);
+      addPart(new THREE.BoxGeometry(towerW - 0.4, 11.2, towerW - 0.4), matLimestone, tx, baseY + 19.0, tz);
+
+      for (let ty = 3; ty <= 23.5; ty += 2.6) {
+        addPart(new THREE.BoxGeometry(towerW + 0.15, 0.32, towerW + 0.15), matTerracotta, tx, baseY + ty, tz);
+      }
+
+      [-1, 1].forEach(cx => {
+        [-1, 1].forEach(cz => {
+          const px = tx + cx * (towerW / 2 - 0.1);
+          const pz = tz + cz * (towerW / 2 - 0.1);
+          addPart(new THREE.BoxGeometry(0.75, 25.0, 0.75), matLimestone, px, baseY + 12.5, pz);
+          addPart(new THREE.ConeGeometry(0.65, 3.6, 4), matLimestone, px, baseY + 26.8, pz, 0, Math.PI / 4, 0);
+        });
+      });
+
+      for (let rot = 0; rot < 4; rot++) {
+        const winGroup = new THREE.Group();
+        winGroup.position.set(tx, baseY + 19.0, tz);
+        winGroup.rotation.y = rot * (Math.PI / 2);
+        addPart(new THREE.BoxGeometry(2.1, 6.2, 0.4), matSlateRoof, 0, 0, towerW / 2 - 0.15, 0, 0, 0, winGroup);
+        addPart(new THREE.BoxGeometry(0.25, 6.2, 0.5), matLimestone, 0, 0, towerW / 2 - 0.1, 0, 0, 0, winGroup);
+        cathedral.add(winGroup);
+      }
+
+      const spireBaseY = baseY + 24.6;
+      const spireH = 16.8;
+      const baseR = 2.45;
+      const ribs = 8;
+
+      for (let r = 0; r < ribs; r++) {
+        const theta = (r / ribs) * Math.PI * 2;
+        const bx = tx + Math.cos(theta) * baseR;
+        const bz = tz + Math.sin(theta) * baseR;
+        const ribLen = Math.hypot(baseR, spireH);
+        const ribMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, ribLen, 0.32), matLimestone);
+        ribMesh.position.set((bx + tx) / 2, spireBaseY + spireH / 2, (bz + tz) / 2);
+        ribMesh.lookAt(tx, spireBaseY + spireH, tz);
+        ribMesh.rotateX(Math.PI / 2);
+        ribMesh.castShadow = true;
+        cathedral.add(ribMesh);
+        meshCount++;
+      }
+
+      for (let level = 1; level <= 6; level++) {
+        const t = level / 7;
+        const ringR = baseR * (1 - t);
+        const ringY = spireBaseY + spireH * t;
+        addPart(new THREE.TorusGeometry(ringR, 0.14, 6, 8), level % 2 === 0 ? matTerracotta : matLimestone, tx, ringY, tz, Math.PI / 2, 0, 0);
+      }
+
+      const topY = spireBaseY + spireH;
+      addPart(new THREE.ConeGeometry(0.35, 1.4, 8), matGold, tx, topY + 0.5, tz);
+      addPart(new THREE.BoxGeometry(0.16, 1.6, 0.16), matGold, tx, topY + 1.6, tz);
+      addPart(new THREE.BoxGeometry(0.95, 0.16, 0.16), matGold, tx, topY + 1.8, tz);
+    });
+
+    // --- 6.6 正立面：门廊 + 1:1 一二布布推窗合影 + 12 棂玫瑰窗 + 山墙 3D 圣诞帽 ---
+    const facadeZ = 21.3;
+    addPart(new THREE.BoxGeometry(8.6, 23.0, 2.2), matLimestone, 0, baseY + 11.5, facadeZ - 0.8);
+    const gableShape = new THREE.Shape();
+    gableShape.moveTo(-4.4, 0);
+    gableShape.lineTo(0, 5.4);
+    gableShape.lineTo(4.4, 0);
+    gableShape.closePath();
+    addPart(new THREE.ExtrudeGeometry(gableShape, { depth: 2.2, bevelEnabled: false }), matLimestone, 0, baseY + 23.0, facadeZ - 1.9);
+
+    // 3D 立体圣诞帽（刚好盖在双塔中间的正面三角山墙尖顶上）
+    function create3DSantaHat() {
+      const hatGroup = new THREE.Group();
+
+      // 1) 蓬松白色绒毛帽檐（主圆环 + 绒毛凸起球簇，刚好套在三角尖顶上）
+      const brimGeo = new THREE.TorusGeometry(1.55, 0.44, 18, 36);
+      const brimMesh = new THREE.Mesh(brimGeo, matSantaFur);
+      brimMesh.rotation.x = Math.PI / 2;
+      brimMesh.castShadow = true;
+      brimMesh.receiveShadow = true;
+      hatGroup.add(brimMesh);
+      meshCount++;
+
+      // 帽檐四周绒毛立体起伏球，增强蓬松感
+      const puffCount = 16;
+      for (let i = 0; i < puffCount; i++) {
+        const ang = (i / puffCount) * Math.PI * 2;
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), matSantaFur);
+        puff.position.set(Math.cos(ang) * 1.56, (i % 2 === 0 ? 0.08 : -0.06), Math.sin(ang) * 1.56);
+        puff.castShadow = true;
+        hatGroup.add(puff);
+        meshCount++;
+      }
+
+      // 2) 自然弯曲下垂的 3D 红色帽身（自定义弯曲圆锥网格）
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.0, 0.1, 0.0),
+        new THREE.Vector3(0.18, 1.35, 0.08),
+        new THREE.Vector3(0.85, 2.55, 0.22),
+        new THREE.Vector3(1.85, 3.05, 0.35),
+        new THREE.Vector3(2.55, 2.45, 0.45)
+      ]);
+      const radialSegs = 28;
+      const tubularSegs = 32;
+      const tubeGeo = new THREE.TubeGeometry(curve, tubularSegs, 1.0, radialSegs, false);
+      const pos = tubeGeo.attributes.position;
+      const centerPt = new THREE.Vector3();
+      const vertexPt = new THREE.Vector3();
+
+      for (let i = 0; i <= tubularSegs; i++) {
+        const t = i / tubularSegs;
+        curve.getPointAt(t, centerPt);
+        // 半径从底部 1.46 平滑收缩至帽尖 0.12
+        const targetR = 1.46 * Math.pow(1 - t, 0.88) + 0.08;
+        for (let j = 0; j <= radialSegs; j++) {
+          const idx = i * (radialSegs + 1) + j;
+          vertexPt.fromBufferAttribute(pos, idx);
+          vertexPt.sub(centerPt).multiplyScalar(targetR).add(centerPt);
+          pos.setXYZ(idx, vertexPt.x, vertexPt.y, vertexPt.z);
+        }
+      }
+      tubeGeo.computeVertexNormals();
+
+      const bodyMesh = new THREE.Mesh(tubeGeo, matSantaRed);
+      bodyMesh.castShadow = true;
+      bodyMesh.receiveShadow = true;
+      hatGroup.add(bodyMesh);
+      meshCount++;
+
+      // 3) 帽尖白色大绒球（Pom-pom）
+      const pomGeo = new THREE.IcosahedronGeometry(0.52, 2);
+      const pomMesh = new THREE.Mesh(pomGeo, matSantaFur);
+      pomMesh.position.set(2.62, 2.35, 0.46);
+      pomMesh.castShadow = true;
+      hatGroup.add(pomMesh);
+      meshCount++;
+
+      return hatGroup;
+    }
+
+    const santaHat = create3DSantaHat();
+    // 三角山墙尖顶坐标为 (0, baseY + 28.4, facadeZ - 0.8)，帽子略微前倾与侧歪，刚好扣在三角尖上
+    santaHat.position.set(0, baseY + 28.05, facadeZ - 0.8);
+    santaHat.rotation.set(0.08, 0.05, -0.06);
+    cathedral.add(santaHat);
+
+    const portalGroup = new THREE.Group();
+    portalGroup.position.set(0, baseY, facadeZ + 0.5);
+    addPart(new THREE.BoxGeometry(6.8, 7.6, 2.2), matLimestone, 0, 3.8, 0, 0, 0, 0, portalGroup);
+    for (let archIdx = 0; archIdx < 5; archIdx++) {
+      const radius = 1.55 + archIdx * 0.30;
+      const archMat = archIdx % 2 === 0 ? matTerracotta : matLimestone;
+      addPart(new THREE.TorusGeometry(radius, 0.17, 10, 24, Math.PI), archMat, 0, 3.9, 1.15 - archIdx * 0.12, 0, 0, 0, portalGroup);
+      [-1, 1].forEach(s => {
+        addPart(new THREE.CylinderGeometry(0.13, 0.13, 3.9, 12), archMat, s * radius, 1.95, 1.15 - archIdx * 0.12, 0, 0, 0, portalGroup);
+      });
+    }
+    addPart(new THREE.BoxGeometry(2.9, 3.9, 0.4), matSlateRoof, 0, 1.95, 0.5, 0, 0, 0, portalGroup);
+    cathedral.add(portalGroup);
+
+    const windowPortraitTex = createFrontWindowPortraitTexture();
+    const windowPortraitMat = new THREE.MeshStandardMaterial({
+      map: windowPortraitTex,
+      roughness: 0.4,
+      metalness: 0.1
+    });
+    const portraitY = baseY + 11.4;
+    addPart(new THREE.BoxGeometry(4.95, 4.95, 0.45), matTerracotta, 0, portraitY, facadeZ + 0.52);
+    addPart(new THREE.BoxGeometry(4.65, 4.65, 0.52), windowPortraitMat, 0, portraitY, facadeZ + 0.55);
+
+    const roseY = baseY + 17.8;
+    const roseZ = facadeZ + 0.42;
+    const roseR = 2.85;
+    addPart(new THREE.TorusGeometry(roseR, 0.26, 12, 32), matTerracotta, 0, roseY, roseZ);
+    addPart(new THREE.TorusGeometry(roseR - 0.32, 0.16, 10, 32), matLimestone, 0, roseY, roseZ + 0.05);
+    addPart(new THREE.CircleGeometry(roseR - 0.28, 32), matStainedGlass, 0, roseY, roseZ - 0.02);
+    for (let spoke = 0; spoke < 12; spoke++) {
+      const ang = (spoke / 12) * Math.PI * 2;
+      addPart(new THREE.BoxGeometry(0.11, (roseR - 0.28) * 2, 0.2), matLimestone, 0, roseY, roseZ + 0.06, 0, 0, ang);
+    }
+    addPart(new THREE.TorusGeometry(0.75, 0.11, 8, 24), matLimestone, 0, roseY, roseZ + 0.08);
+
+    // --- 6.7 放射状后殿与五座小礼拜堂 ---
+    const apseZ = -15.5;
+    const apseR = naveW / 2;
+    addPart(new THREE.CylinderGeometry(apseR, apseR, naveH, 24, 1, false, Math.PI / 2, Math.PI), matLimestone, 0, baseY + naveH / 2, apseZ);
+    addPart(new THREE.ConeGeometry(apseR + 0.3, 7.0, 24, 1, false, Math.PI / 2, Math.PI), matSlateRoof, 0, baseY + naveH + 3.5, apseZ);
+
+    for (let c = 0; c < 5; c++) {
+      const angle = Math.PI + ((c + 0.5) / 5) * Math.PI;
+      const dist = apseR + 2.4;
+      const cx = Math.cos(angle) * dist;
+      const cz = apseZ + Math.sin(angle) * dist;
+      addPart(new THREE.CylinderGeometry(2.1, 2.1, 10.2, 16), matLimestone, cx, baseY + 5.1, cz);
+      addPart(new THREE.CylinderGeometry(2.18, 2.18, 0.35, 16), matTerracotta, cx, baseY + 6.8, cz);
+      addPart(new THREE.ConeGeometry(2.3, 3.5, 16), matSlateRoof, cx, baseY + 10.2 + 1.75, cz);
+    }
+
+    // ==================== 7. 毕业铭文牌匾 ====================
+    function createMainPlaqueTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 2048;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+      ctx.lineWidth = 5;
+      ctx.strokeRect(48, 48, canvas.width - 96, canvas.height - 96);
+
+      const innerMaxW = canvas.width - 170;
+
+      drawFittedText(
+        ctx,
+        'Happy Graduation, Love You AYNAR Baby, From Laby ♥',
+        canvas.width / 2,
+        192,
+        innerMaxW,
+        74,
+        42,
+        'bold Georgia, "Times New Roman", serif',
+        '#fde68a'
+      );
+
+      drawFittedText(
+        ctx,
+        'AYNAR UCD Graduation · Bubu & Dudu Beside You',
+        canvas.width / 2,
+        332,
+        innerMaxW,
+        52,
+        32,
+        'italic bold Georgia, "Times New Roman", serif',
+        '#fda4af'
+      );
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    const mainPlaqueMat = new THREE.MeshStandardMaterial({
+      map: createMainPlaqueTexture(),
+      roughness: 0.3,
+      metalness: 0.35
+    });
+
+    addPart(new THREE.BoxGeometry(7.6, 1.45, 0.3), mainPlaqueMat, 0, baseY + 8.15, facadeZ + 1.25);
+
+    const monumentGroup = new THREE.Group();
+    monumentGroup.position.set(0, 1.0, 28.6);
+    addPart(new THREE.BoxGeometry(12.8, 2.8, 0.95), matGranitePlinth, 0, 1.4, 0, 0, 0, 0, monumentGroup);
+    addPart(new THREE.BoxGeometry(13.2, 0.35, 1.25), matTerracotta, 0, 2.95, 0, 0, 0, 0, monumentGroup);
+    addPart(new THREE.BoxGeometry(12.0, 2.35, 0.14), mainPlaqueMat, 0, 1.4, 0.48, 0, 0, 0, monumentGroup);
+
+    [-1, 1].forEach(s => {
+      const h = create3DHeart(0.85, matHeartRuby);
+      h.position.set(s * 6.8, 1.8, 0.2);
+      monumentGroup.add(h);
+    });
+    const topHeart = create3DHeart(0.95, matHeartRuby);
+    topHeart.position.set(0, 3.65, 0);
+    monumentGroup.add(topHeart);
+
+    cathedral.add(monumentGroup);
+
+    // 更新检查报告数值
+    document.getElementById('val-meshes').textContent = meshCount;
+    let totalTris = 0;
+    cathedral.traverse(obj => {
+      if (obj.isMesh && obj.geometry) {
+        const idx = obj.geometry.index;
+        totalTris += idx ? idx.count / 3 : obj.geometry.attributes.position.count / 3;
+      }
+    });
+    document.getElementById('val-tris').textContent = Math.round(totalTris).toLocaleString();
+
+    // ==================== 8. 六个相机预设 ====================
+    const cameraPresets = [
+      { pos: [28, 24, 56], target: [0, 14, 6] },       // 0: 正立面全景
+      { pos: [14, 37, 37], target: [0, 29.5, 19.5] },  // 1: 双塔与山墙圣诞帽
+      { pos: [0, 12.5, 33.5], target: [0, 12.2, 21] }, // 2: 门廊与一二布布合影
+      { pos: [27, 8.5, 2], target: [10.5, 7.2, 1] },   // 3: 侧面浮雕与祝福词
+      { pos: [-26, 28, -35], target: [0, 10, -12] },   // 4: 放射状后殿鸟瞰
+      { pos: [0, 4.3, 38.5], target: [0, 2.5, 28.6] }  // 5: 毕业铭文特写 ♥
+    ];
+
+    let camAnim = null;
+    function flyToPreset(index) {
+      const p = cameraPresets[index];
+      if (!p) return;
+      document.querySelectorAll('.ctrl-btn[data-preset]').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.querySelector(`.ctrl-btn[data-preset="${index}"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...p.pos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...p.target),
+        progress: 0
+      };
+    }
+
+    camera.position.set(...cameraPresets[0].pos);
+    controls.target.set(...cameraPresets[0].target);
+    controls.update();
+
+    document.querySelectorAll('.ctrl-btn[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        controls.autoRotate = false;
+        updateAutoRotateBtn();
+        flyToPreset(parseInt(btn.dataset.preset, 10));
+      });
+    });
+
+    const btnAuto = document.getElementById('btn-autorotate');
+    function updateAutoRotateBtn() {
+      const dict = i18n[currentLang];
+      btnAuto.textContent = controls.autoRotate ? dict.autoOn : dict.autoOff;
+      btnAuto.classList.toggle('active', controls.autoRotate);
+    }
+    btnAuto.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      controls.autoRotateSpeed = 1.4;
+      updateAutoRotateBtn();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      controls.autoRotate = false;
+      updateAutoRotateBtn();
+      flyToPreset(0);
+    });
+
+    // ==================== 9. 中英文切换 ====================
+    function applyLanguage(lang) {
+      const d = i18n[lang];
+      document.getElementById('ui-title').textContent = d.title;
+      document.getElementById('ui-subtitle').textContent = d.subtitle;
+      document.getElementById('ui-badge').textContent = d.badge;
+      document.getElementById('insp-title').textContent = d.inspTitle;
+      document.getElementById('lbl-meshes').textContent = d.lblMeshes;
+      document.getElementById('lbl-tris').textContent = d.lblTris;
+      document.getElementById('lbl-manifold').textContent = d.lblManifold;
+      document.getElementById('val-manifold').textContent = d.valManifold;
+      document.getElementById('lbl-print').textContent = d.lblPrint;
+      document.getElementById('val-print').textContent = d.valPrint;
+      document.getElementById('mat-1').textContent = d.mat1;
+      document.getElementById('mat-2').textContent = d.mat2;
+      document.getElementById('mat-3').textContent = d.mat3;
+      document.getElementById('mat-4').textContent = d.mat4;
+      document.getElementById('ui-hint').textContent = d.hint;
+      document.getElementById('cam-0').textContent = d.cam0;
+      document.getElementById('cam-1').textContent = d.cam1;
+      document.getElementById('cam-2').textContent = d.cam2;
+      document.getElementById('cam-3').textContent = d.cam3;
+      document.getElementById('cam-4').textContent = d.cam4;
+      document.getElementById('cam-5').textContent = d.cam5;
+      document.getElementById('btn-reset').textContent = d.reset;
+      updateAutoRotateBtn();
+    }
+
+    document.getElementById('btn-lang').addEventListener('click', () => {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      applyLanguage(currentLang);
+    });
+
+    // ==================== 10. 渲染循环 ====================
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (camAnim) {
+        camAnim.progress += 0.035;
+        const t = Math.min(camAnim.progress, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+        if (t >= 1) camAnim = null;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
